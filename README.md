@@ -4,6 +4,20 @@ A local **stdio** MCP server for controlling OmniWM from MCP-compatible agents s
 
 [Français](README.fr.md)
 
+## Table of Contents
+
+- [Prerequisites](#prerequisites)
+- [Installation](#installation)
+  - [Find the required paths](#find-the-required-paths)
+- [Client configuration](#client-configuration)
+  - [Pi](#pi)
+  - [Claude Desktop](#claude-desktop)
+  - [Claude Code](#claude-code)
+  - [Codex](#codex)
+- [Tests](#tests)
+- [Available tools](#available-tools)
+- [Troubleshooting](#troubleshooting)
+
 ## Prerequisites
 
 - macOS with OmniWM installed and running.

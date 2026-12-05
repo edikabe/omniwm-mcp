@@ -4,6 +4,20 @@ Serveur MCP local en **stdio** pour piloter OmniWM depuis un agent compatible MC
 
 [English](README.md)
 
+## Sommaire
+
+- [Prérequis](#prérequis)
+- [Installation](#installation)
+  - [Chemins utiles](#chemins-utiles)
+- [Configuration des clients](#configuration-des-clients)
+  - [Pi](#pi)
+  - [Claude Desktop](#claude-desktop)
+  - [Claude Code](#claude-code)
+  - [Codex](#codex)
+- [Tests](#tests)
+- [Outils exposés](#outils-exposés)
+- [Dépannage](#dépannage)
+
 ## Prérequis
 
 - macOS avec OmniWM installé et lancé.
