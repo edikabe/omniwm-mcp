@@ -16,6 +16,7 @@ Serveur MCP local en **stdio** pour piloter [OmniWM](https://omniwm.app) depuis 
   - [Codex](#codex)
 - [Tests](#tests)
 - [Outils exposés](#outils-exposés)
+- [Contribuer](#contribuer)
 - [Dépannage](#dépannage)
 
 ## Prérequis
@@ -196,6 +197,10 @@ uv run --with coverage coverage report -m
 - `action` : appeler une action ciblée (`window`, `workspace`, `rule`, `capture`, `shell` ou `dwindle`) avec ses arguments séparés. Utilisez `query` avec `name="commands"` ou `name="capabilities"` pour découvrir les actions prises en charge par votre version.
 
 Les commandes continues `subscribe` et `watch` ne sont pas exposées. Les actions peuvent modifier l’agencement ou les réglages, voire fermer des fenêtres : connectez ce serveur uniquement à un agent de confiance.
+
+## Contribuer
+
+Les contributions sont les bienvenues. Toute fonctionnalité, correction de bogue ou tâche de maintenance doit passer par une pull request ciblant `main` sur [GitHub](https://github.com/edikabe/omniwm-mcp) et [Gitea](https://git.edikalab.net/julien/omniwm-mcp). Gardez les pull requests correspondantes synchronisées et ne poussez pas directement de changements sur `main`. Avant d’ouvrir une pull request, lancez `mise run check` ; la CI exécute le lint, les tests et le build.
 
 ## Dépannage
 
