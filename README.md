@@ -7,7 +7,7 @@ A local **stdio** MCP server for controlling OmniWM from MCP-compatible agents s
 ## Prerequisites
 
 - macOS with OmniWM installed and running.
-- OmniWM IPC enabled in its configuration: set `ipcEnabled = true` in the `[general]` section of `~/.config/omniwm/settings.toml`, then restart OmniWM if required for the setting to take effect. The MCP server and `omniwmctl` need this IPC connection.
+- OmniWM IPC enabled in its configuration. Since OmniWM 0.9, settings are configured in `~/.config/omniwm/settings.luau` (not `settings.toml`): set `ipcEnabled = true` inside the `general` table, for example `general = { ipcEnabled = true, ... }`. The MCP server and `omniwmctl` need this IPC connection. Restart OmniWM if required for the setting to take effect.
 - A working `omniwmctl` installation. Test it in Terminal with `omniwmctl ping`.
 - [uv](https://docs.astral.sh/uv/getting-started/installation/) installed.
 - Python 3.10 or newer (uv can install a compatible version if needed).
@@ -162,7 +162,7 @@ Continuous `subscribe` and `watch` commands are not exposed. Actions may change 
 ## Troubleshooting
 
 - First test `omniwmctl ping` in Terminal on the Mac. If it fails there, the problem is downstream of this MCP server.
-- Check that IPC is enabled with `ipcEnabled = true` in `[general]` in `~/.config/omniwm/settings.toml`, and that OmniWM is running.
+- Check that IPC is enabled with `ipcEnabled = true` inside the `general` table in `~/.config/omniwm/settings.luau` (the settings format used since OmniWM 0.9), and that OmniWM is running.
 - Check that `OMNIWMCTL_PATH` points to the actual executable.
 - Verify that the client configuration uses the correct absolute paths to `uv` and the repository clone.
 - Restart the relevant MCP client after changing its configuration.
