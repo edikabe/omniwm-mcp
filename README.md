@@ -1,46 +1,155 @@
 # OmniWM MCP
 
-Serveur MCP local en stdio pour piloter OmniWM avec un client MCP (Pi, Claude Desktop, Codex…). Il appelle `omniwmctl` directement, sans shell ni serveur réseau.
+Serveur MCP local en **stdio** pour piloter OmniWM depuis un agent compatible MCP (Pi, Claude Desktop, Claude Code ou Codex). Le serveur appelle `omniwmctl` directement : il n’ouvre pas de port réseau et n’exécute pas de shell arbitraire.
 
 ## Prérequis
 
-- macOS, OmniWM démarré et `omniwmctl` installé (`omniwmctl ping`).
-- [uv](https://docs.astral.sh/uv/getting-started/installation/) et Python 3.10 ou plus récent.
+- macOS avec OmniWM installé et lancé.
+- `omniwmctl` installé et fonctionnel. Vérifiez-le dans un terminal avec `omniwmctl ping`.
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) installé.
+- Python 3.10 ou plus récent (uv peut installer une version compatible si nécessaire).
 
-Décompressez l'archive dans un dossier permanent, puis, dans ce dossier :
+Le client MCP doit tourner sur le même Mac que l’instance OmniWM à piloter.
+
+## Installation
+
+Clonez le dépôt dans un emplacement permanent, puis synchronisez l’environnement du projet :
 
 ```bash
+git clone <URL_DU_DEPOT_GITEA> ~/Code/repos/omniwm-mcp
+cd ~/Code/repos/omniwm-mcp
 uv sync
+```
+
+`uv sync` crée l’environnement virtuel local `.venv` et installe les dépendances verrouillées dans `uv.lock`. Pour vérifier le démarrage du serveur (il attend ensuite un client MCP sur stdin/stdout), lancez :
+
+```bash
 uv run omniwm-mcp
 ```
 
-La dernière commande démarre le serveur et attend son client MCP : utilisez Ctrl+C pour l'arrêter. Au premier lancement, uv installe les dépendances.
+Arrêtez ce test avec `Ctrl+C`. Les clients ci-dessous lanceront eux-mêmes le serveur ; ne lancez pas une seconde instance à la main en parallèle.
 
-## Configuration d'un client MCP
+### Chemins utiles
 
-Exemple de configuration JSON ; adaptez le chemin du dossier et de `uv` (`which uv`) et consultez la documentation de votre client pour l'emplacement du fichier :
+Les configurations des clients graphiques ne développent pas toujours `~` et n’héritent pas nécessairement du `PATH` de votre shell. Récupérez les chemins absolus :
+
+```bash
+which uv
+which omniwmctl
+pwd  # depuis le dossier du dépôt
+```
+
+Sur Apple Silicon, `omniwmctl` se trouve souvent dans `/opt/homebrew/bin/omniwmctl`, mais utilisez le résultat réel de `which omniwmctl`. Dans les exemples ci-dessous, remplacez `/Users/VOTRE_NOM/Code/repos/omniwm-mcp` et `/opt/homebrew/bin/omniwmctl` par vos chemins.
+
+Le serveur accepte la variable d’environnement facultative `OMNIWMCTL_PATH`. Si elle est absente, il cherche `omniwmctl` dans son `PATH`. La définir avec un chemin absolu est recommandé pour les applications graphiques.
+
+## Configuration des clients
+
+Tous les exemples exécutent le serveur depuis le clone local avec `uv --directory <dossier> run omniwm-mcp`.
+
+### Pi
+
+Ajoutez cette entrée à `~/.pi/agent/mcp.json` dans l’objet `mcpServers` :
+
+```json
+{
+  "omniwm": {
+    "command": "/Users/VOTRE_NOM/.local/bin/uv",
+    "args": [
+      "--directory",
+      "/Users/VOTRE_NOM/Code/repos/omniwm-mcp",
+      "run",
+      "omniwm-mcp"
+    ],
+    "env": {
+      "OMNIWMCTL_PATH": "/opt/homebrew/bin/omniwmctl"
+    }
+  }
+}
+```
+
+Le chemin de `uv` peut différer ; utilisez la sortie de `which uv`.
+
+### Claude Desktop
+
+Ajoutez l’entrée `omniwm` dans `mcpServers` de `~/Library/Application Support/Claude/claude_desktop_config.json` :
 
 ```json
 {
   "mcpServers": {
     "omniwm": {
       "command": "/Users/VOTRE_NOM/.local/bin/uv",
-      "args": ["--directory", "/CHEMIN/ABSOLU/omniwm-mcp", "run", "omniwm-mcp"],
-      "env": {"OMNIWMCTL_PATH": "/opt/homebrew/bin/omniwmctl"}
+      "args": [
+        "--directory",
+        "/Users/VOTRE_NOM/Code/repos/omniwm-mcp",
+        "run",
+        "omniwm-mcp"
+      ],
+      "env": {
+        "OMNIWMCTL_PATH": "/opt/homebrew/bin/omniwmctl"
+      }
     }
   }
 }
 ```
 
-Lancez le client sur le Mac où OmniWM est exécuté. `OMNIWMCTL_PATH` est facultatif si `omniwmctl` est dans le PATH du client ; un chemin absolu évite les différences de PATH des applications graphiques. Redémarrez votre client après modification de sa configuration.
+Si le fichier contient déjà d’autres serveurs, fusionnez l’entrée au lieu de remplacer tout le JSON. Redémarrez Claude Desktop après la modification.
 
-## Outils
+### Claude Code
 
-- `query` : état et découverte. Exemples : `windows`, `workspaces`, `displays`, `commands`, `capabilities`. Pour filtrer : nom `windows`, sélecteurs `["--workspace", "1"]`.
-- `balance_sizes` : réinitialise les tailles dans le workspace actif.
-- `command` : actions sur le contexte actif ; exemple `focus` avec `["left"]` ou `switch-workspace` avec `["2"]`.
-- `action` : actions ciblées `window`, `workspace`, `rule`, `capture`, `shell`, `dwindle`, selon la version installée d'OmniWM. Exemple : `window` avec `["focus", "ID"]`. Récupérez les ID via `query windows` ; ils changent au redémarrage d'OmniWM.
+Enregistrez le serveur pour l’utilisateur courant depuis un terminal. Remplacez les chemins d’exemple :
 
-Pour découvrir les commandes prises en charge par votre version : `query` avec `commands` et `capabilities`, ou `omniwmctl --help`. Les commandes continues `subscribe` et `watch` ne sont pas exposées. Le serveur renvoie les erreurs d'OmniWM au client ; il ne donne pas accès à un shell arbitraire. Certaines actions peuvent fermer des fenêtres ou modifier vos réglages : ne connectez ce serveur qu'à un client de confiance.
+```bash
+claude mcp add --scope user --transport stdio \
+  --env OMNIWMCTL_PATH=/opt/homebrew/bin/omniwmctl \
+  omniwm -- /Users/VOTRE_NOM/.local/bin/uv \
+  --directory /Users/VOTRE_NOM/Code/repos/omniwm-mcp run omniwm-mcp
+```
 
-Documentation : https://omniwm.app/reference/cli/commands/ et https://omniwm.app/reference/cli/actions/.
+Vérifiez l’enregistrement avec `claude mcp list`. Consultez `claude mcp get omniwm` pour inspecter sa configuration.
+
+### Codex
+
+Ajoutez ce bloc à `~/.codex/config.toml` :
+
+```toml
+[mcp_servers.omniwm]
+command = "/Users/VOTRE_NOM/.local/bin/uv"
+args = [
+  "--directory",
+  "/Users/VOTRE_NOM/Code/repos/omniwm-mcp",
+  "run",
+  "omniwm-mcp",
+]
+
+[mcp_servers.omniwm.env]
+OMNIWMCTL_PATH = "/opt/homebrew/bin/omniwmctl"
+```
+
+Vous pouvez aussi enregistrer le serveur via la CLI Codex :
+
+```bash
+codex mcp add omniwm --env OMNIWMCTL_PATH=/opt/homebrew/bin/omniwmctl -- \
+  /Users/VOTRE_NOM/.local/bin/uv \
+  --directory /Users/VOTRE_NOM/Code/repos/omniwm-mcp run omniwm-mcp
+```
+
+Consultez `codex mcp list` pour vérifier l’enregistrement. La configuration utilisateur est partagée avec les projets Codex locaux.
+
+## Outils exposés
+
+- `query` : consulter fenêtres, workspaces, écrans, commandes et capacités. Exemple : `name="windows"`, ou `name="windows"` avec `selectors=["--workspace", "1"]`.
+- `balance_sizes` : rééquilibrer les tailles dans le workspace actif.
+- `command` : exécuter une commande OmniWM sur le contexte actif, par exemple `focus` avec `arguments=["left"]` ou `switch-workspace` avec `arguments=["2"]`.
+- `action` : appeler une action ciblée (`window`, `workspace`, `rule`, `capture`, `shell` ou `dwindle`) avec ses arguments séparés. Consultez `query` avec `name="commands"` ou `name="capabilities"` pour les actions disponibles dans votre version.
+
+Les commandes continues `subscribe` et `watch` ne sont pas exposées. Les actions peuvent modifier l’agencement, les réglages ou fermer des fenêtres : connectez ce serveur uniquement à un agent de confiance.
+
+## Dépannage
+
+- Testez d’abord `omniwmctl ping` dans le terminal du Mac. Si cette commande échoue, le problème est en aval du serveur MCP.
+- Vérifiez que `OMNIWMCTL_PATH` pointe vers le binaire réel et que le processus OmniWM est actif.
+- Vérifiez que le client utilise le bon chemin absolu vers `uv` et le clone du dépôt.
+- Après une modification de configuration, redémarrez le client MCP concerné.
+
+Documentation OmniWM : [commandes CLI](https://omniwm.app/reference/cli/commands/) et [actions CLI](https://omniwm.app/reference/cli/actions/).
