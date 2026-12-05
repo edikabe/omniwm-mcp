@@ -25,15 +25,17 @@ mise install
 mise run install
 ```
 
-The root `.python-version` pins Python 3.11.18. `mise.toml` pins `uv` and defines the project tasks. `mise run install` creates `.venv` and installs the dependencies locked in `uv.lock`.
+The root `.python-version` pins Python 3.14.10. `mise.toml` pins `uv` 0.9.18 and Ruff 0.17.6, and defines the project tasks. `mise run install` creates `.venv` and installs the dependencies locked in `uv.lock`.
 
 Available tasks:
 
 ```bash
+mise run lint      # check Ruff lint rules and formatting
+mise run lint-fix  # apply Ruff fixes and format Python files
 mise run test      # run the unittest suite
 mise run coverage  # run tests and report line coverage
 mise run build     # build source and wheel distributions
-mise run check     # run tests and build
+mise run check     # run lint, tests, and build
 mise run run       # start the MCP server over stdio
 ```
 

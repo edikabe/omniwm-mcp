@@ -10,9 +10,9 @@ from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 
 mcp = FastMCP("OmniWM")
-TOOL_DESCRIPTION_LANGUAGE = os.environ.get(
-    "TOOL_DESCRIPTION_LANGUAGE", "en"
-).strip().lower()
+TOOL_DESCRIPTION_LANGUAGE = (
+    os.environ.get("TOOL_DESCRIPTION_LANGUAGE", "en").strip().lower()
+)
 if TOOL_DESCRIPTION_LANGUAGE not in {"en", "fr"}:
     raise ValueError("TOOL_DESCRIPTION_LANGUAGE must be 'en' or 'fr'.")
 
@@ -24,7 +24,7 @@ TOOL_DESCRIPTIONS = {
         "action": "Run a CLI action on the window, workspace, rule, capture, shell, or dwindle surface. Pass arguments as separate strings. Example: surface='window', arguments=['focus', '<id>']. Use query('commands') to discover supported actions. Some actions can close windows or change settings.",
     },
     "fr": {
-        "query": "Consulter l’état et les capacités d’OmniWM. Exemples : name='windows', selectors=['--workspace', '1']; name='workspaces' ; name='commands' ou 'capabilities'.",
+        "query": "Consulter l’état et les capacités d'OmniWM. Exemples : name='windows', selectors=['--workspace', '1']; name='workspaces' ; name='commands' ou 'capabilities'.",
         "balance_sizes": "Réinitialiser les tailles des conteneurs et fenêtres dans le workspace actif.",
         "command": "Exécuter une commande OmniWM dans le contexte actif. Exemples : action='focus', arguments=['left'] ; action='switch-workspace', arguments=['2']. Utilisez query('commands') pour découvrir les commandes disponibles.",
         "action": "Exécuter une action CLI sur la surface window, workspace, rule, capture, shell ou dwindle. Passez les arguments sous forme de chaînes séparées. Exemple : surface='window', arguments=['focus', '<id>']. Utilisez query('commands') pour découvrir les actions prises en charge. Certaines actions peuvent fermer des fenêtres ou modifier les réglages.",
@@ -93,9 +93,7 @@ async def query(name: str, selectors: list[str] | None = None) -> Any:
     return await run_cli(["query", name, *(selectors or [])])
 
 
-@mcp.tool(
-    annotations=MUTATING, description=TOOL_DESCRIPTIONS["balance_sizes"]
-)
+@mcp.tool(annotations=MUTATING, description=TOOL_DESCRIPTIONS["balance_sizes"])
 async def balance_sizes() -> Any:
     """Réinitialise les tailles des conteneurs et fenêtres dans le workspace actif."""
     return await run_cli(["command", "balance-sizes"])

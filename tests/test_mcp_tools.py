@@ -5,8 +5,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import omniwm_mcp
 from mcp.server.fastmcp.exceptions import ToolError
+
+import omniwm_mcp
 
 
 class McpToolTests(unittest.IsolatedAsyncioTestCase):
@@ -40,16 +41,20 @@ class McpToolTests(unittest.IsolatedAsyncioTestCase):
             )
 
     async def test_query_rejects_an_invalid_name_before_running_cli(self) -> None:
-        with patch.dict(os.environ, {"OMNIWMCTL_PATH": "/does/not/run"}):
-            with self.assertRaisesRegex(ToolError, "Nom de requête invalide"):
-                await omniwm_mcp.mcp.call_tool("query", {"name": "-bad"})
+        with (
+            patch.dict(os.environ, {"OMNIWMCTL_PATH": "/does/not/run"}),
+            self.assertRaisesRegex(ToolError, "Nom de requête invalide"),
+        ):
+            await omniwm_mcp.mcp.call_tool("query", {"name": "-bad"})
 
     async def test_action_rejects_an_unsupported_surface(self) -> None:
-        with patch.dict(os.environ, {"OMNIWMCTL_PATH": "/does/not/run"}):
-            with self.assertRaisesRegex(ToolError, "Surface non prise en charge"):
-                await omniwm_mcp.mcp.call_tool(
-                    "action", {"surface": "unknown", "arguments": ["focus"]}
-                )
+        with (
+            patch.dict(os.environ, {"OMNIWMCTL_PATH": "/does/not/run"}),
+            self.assertRaisesRegex(ToolError, "Surface non prise en charge"),
+        ):
+            await omniwm_mcp.mcp.call_tool(
+                "action", {"surface": "unknown", "arguments": ["focus"]}
+            )
 
     async def test_mutating_tools_map_arguments_to_cli_commands(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -91,11 +96,13 @@ class McpToolTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(recorded_calls, [expected for _, _, expected in calls])
 
     async def test_cli_rejects_arguments_containing_nul(self) -> None:
-        with patch.dict(os.environ, {"OMNIWMCTL_PATH": "/does/not/run"}):
-            with self.assertRaisesRegex(ToolError, "chaînes sans caractère NUL"):
-                await omniwm_mcp.mcp.call_tool(
-                    "action", {"surface": "window", "arguments": ["focus", "bad\0id"]}
-                )
+        with (
+            patch.dict(os.environ, {"OMNIWMCTL_PATH": "/does/not/run"}),
+            self.assertRaisesRegex(ToolError, "chaînes sans caractère NUL"),
+        ):
+            await omniwm_mcp.mcp.call_tool(
+                "action", {"surface": "window", "arguments": ["focus", "bad\0id"]}
+            )
 
     async def test_missing_cli_is_reported_as_a_tool_error(self) -> None:
         with patch.dict(os.environ, {"PATH": ""}, clear=False):
@@ -113,9 +120,11 @@ class McpToolTests(unittest.IsolatedAsyncioTestCase):
                 "sys.exit(2)\n"
             )
             executable.chmod(0o755)
-            with patch.dict(os.environ, {"OMNIWMCTL_PATH": str(executable)}):
-                with self.assertRaisesRegex(ToolError, "unknown query"):
-                    await omniwm_mcp.mcp.call_tool("query", {"name": "unknown"})
+            with (
+                patch.dict(os.environ, {"OMNIWMCTL_PATH": str(executable)}),
+                self.assertRaisesRegex(ToolError, "unknown query"),
+            ):
+                await omniwm_mcp.mcp.call_tool("query", {"name": "unknown"})
 
     async def test_non_json_cli_output_is_returned_as_text(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -130,9 +139,11 @@ class McpToolTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(result[0].text, "OmniWM is ready")
 
     async def test_cli_launch_error_is_reported_as_a_tool_error(self) -> None:
-        with patch.dict(os.environ, {"OMNIWMCTL_PATH": "/does/not/exist"}):
-            with self.assertRaisesRegex(ToolError, "Impossible de lancer omniwmctl"):
-                await omniwm_mcp.mcp.call_tool("query", {"name": "windows"})
+        with (
+            patch.dict(os.environ, {"OMNIWMCTL_PATH": "/does/not/exist"}),
+            self.assertRaisesRegex(ToolError, "Impossible de lancer omniwmctl"),
+        ):
+            await omniwm_mcp.mcp.call_tool("query", {"name": "windows"})
 
     async def test_cli_timeout_is_reported_as_a_tool_error(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -142,11 +153,11 @@ class McpToolTests(unittest.IsolatedAsyncioTestCase):
                 "import time\ntime.sleep(20)\n"
             )
             executable.chmod(0o755)
-            with patch.dict(os.environ, {"OMNIWMCTL_PATH": str(executable)}):
-                with self.assertRaisesRegex(
-                    ToolError, "n'a pas répondu après 10 secondes"
-                ):
-                    await omniwm_mcp.mcp.call_tool("query", {"name": "windows"})
+            with (
+                patch.dict(os.environ, {"OMNIWMCTL_PATH": str(executable)}),
+                self.assertRaisesRegex(ToolError, "n'a pas répondu après 10 secondes"),
+            ):
+                await omniwm_mcp.mcp.call_tool("query", {"name": "windows"})
 
 
 if __name__ == "__main__":

@@ -25,15 +25,17 @@ mise install
 mise run install
 ```
 
-Le fichier `.python-version` à la racine épingle Python 3.11.18. `mise.toml` épingle `uv` et définit les tâches du projet. `mise run install` crée `.venv` et installe les dépendances verrouillées dans `uv.lock`.
+Le fichier `.python-version` à la racine épingle Python 3.14.10. `mise.toml` épingle `uv` 0.9.18 et Ruff 0.17.6, et définit les tâches du projet. `mise run install` crée `.venv` et installe les dépendances verrouillées dans `uv.lock`.
 
 Tâches disponibles :
 
 ```bash
+mise run lint      # vérifier les règles Ruff et le formatage
+mise run lint-fix  # appliquer les corrections Ruff et formater les fichiers Python
 mise run test      # lancer les tests unittest
 mise run coverage  # lancer les tests et afficher la couverture des lignes
 mise run build     # construire les distributions source et wheel
-mise run check     # lancer les tests et construire le paquet
+mise run check     # lancer lint, les tests et le build
 mise run run       # lancer le serveur MCP en stdio
 ```
 

@@ -3,6 +3,7 @@ idiomatic_version_file_enable_tools = ["python"]
 
 [tools]
 uv = "0.9.18"
+ruff = "0.17.6"
 
 [tasks.install]
 description = "Install project dependencies from uv.lock"
@@ -21,13 +22,21 @@ run = [
   "uv run --with coverage coverage report -m",
 ]
 
+[tasks.lint]
+description = "Check Python code quality and formatting with Ruff"
+run = ["ruff check .", "ruff format --check ."]
+
+[tasks.lint-fix]
+description = "Apply Ruff lint fixes and format Python code"
+run = ["ruff check --fix .", "ruff format ."]
+
 [tasks.build]
 description = "Build the source and wheel distributions"
 run = "uv build"
 
 [tasks.check]
-description = "Run tests and build the package"
-depends = ["test", "build"]
+description = "Run lint, tests, and build the package"
+depends = ["lint", "test", "build"]
 
 [tasks.run]
 description = "Run the OmniWM MCP server over stdio"

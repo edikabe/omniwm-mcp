@@ -5,7 +5,6 @@ import sys
 import unittest
 from pathlib import Path
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -53,6 +52,7 @@ asyncio.run(main())
         env["TOOL_DESCRIPTION_LANGUAGE"] = "de"
         result = subprocess.run(
             [sys.executable, "-c", "import omniwm_mcp"],
+            check=False,
             cwd=PROJECT_ROOT,
             env=env,
             capture_output=True,
