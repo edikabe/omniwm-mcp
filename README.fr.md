@@ -1,6 +1,6 @@
 # OmniWM MCP
 
-Serveur MCP local en **stdio** pour piloter OmniWM depuis un agent compatible MCP (Pi, Claude Desktop, Claude Code ou Codex). Le serveur appelle directement `omniwmctl` : il n’ouvre pas de port réseau et ne permet pas l’exécution arbitraire de commandes shell.
+Serveur MCP local en **stdio** pour piloter [OmniWM](https://omniwm.app) depuis un agent compatible MCP (Pi, Claude Desktop, Claude Code ou Codex). Le serveur appelle directement `omniwmctl` : il n’ouvre pas de port réseau et ne permet pas l’exécution arbitraire de commandes shell.
 
 [English](README.md)
 
