@@ -9,28 +9,35 @@ A local **stdio** MCP server for controlling OmniWM from MCP-compatible agents s
 - macOS with OmniWM installed and running.
 - OmniWM IPC enabled in its configuration. Since OmniWM 0.9, settings are configured in `~/.config/omniwm/settings.luau` (not `settings.toml`): set `ipcEnabled = true` inside the `general` table, for example `general = { ipcEnabled = true, ... }`. The MCP server and `omniwmctl` need this IPC connection. Restart OmniWM if required for the setting to take effect.
 - A working `omniwmctl` installation. Test it in Terminal with `omniwmctl ping`.
-- [uv](https://docs.astral.sh/uv/getting-started/installation/) installed.
-- Python 3.10 or newer (uv can install a compatible version if needed).
+- [Mise](https://mise.jdx.dev/getting-started.html) is recommended for the development setup; the project config installs a pinned `uv` version and reads the Python version from `.python-version`.
+- Alternatively, install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Python 3.10 or newer yourself.
 
 The MCP client must run on the same Mac as the OmniWM instance it will control.
 
 ## Installation
 
-Clone the repository to a permanent location and sync the project environment:
+Clone the repository to a permanent location, install the pinned development tools, and sync the project environment:
 
 ```bash
 git clone <GITEA_REPOSITORY_URL> ~/Code/repos/omniwm-mcp
 cd ~/Code/repos/omniwm-mcp
-uv sync
+mise install
+mise run install
 ```
 
-`uv sync` creates the local `.venv` and installs the dependencies locked in `uv.lock`. To test the server (it will then wait for an MCP client on stdin/stdout), run:
+The root `.python-version` pins Python 3.11.18. `mise.toml` pins `uv` and defines the project tasks. `mise run install` creates `.venv` and installs the dependencies locked in `uv.lock`.
+
+Available tasks:
 
 ```bash
-uv run omniwm-mcp
+mise run test      # run the unittest suite
+mise run coverage  # run tests and report line coverage
+mise run build     # build source and wheel distributions
+mise run check     # run tests and build
+mise run run       # start the MCP server over stdio
 ```
 
-Stop the test with `Ctrl+C`. The client configurations below start the server themselves; do not run a second manual instance alongside a client.
+If you do not use Mise, install a compatible Python and `uv` yourself, then run `uv sync --locked`. To test the server directly, run `uv run --locked omniwm-mcp`; it waits for an MCP client on stdin/stdout. Stop it with `Ctrl+C`. The client configurations below start the server themselves; do not run a second manual instance alongside a client.
 
 ### Find the required paths
 

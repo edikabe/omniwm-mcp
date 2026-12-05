@@ -3,3 +3,5 @@ __pycache__/
 *.py[cod]
 .coverage
 .DS_Store
+dist
+.ruff_cache
