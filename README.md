@@ -150,6 +150,21 @@ codex mcp add omniwm --env OMNIWMCTL_PATH=/opt/homebrew/bin/omniwmctl -- \
 
 Run `codex mcp list` to verify the registration. User-level configuration is available to local Codex projects.
 
+## Tests
+
+Run the test suite with Python's built-in `unittest` runner (no extra test dependencies are required):
+
+```bash
+uv run python -m unittest discover -s tests -v
+```
+
+Tests exercise the MCP tool interface using temporary fake CLI executables; they do not require a running OmniWM instance. To measure line coverage without adding a project dependency:
+
+```bash
+uv run --with coverage coverage run --source=omniwm_mcp -m unittest discover -s tests
+uv run --with coverage coverage report -m
+```
+
 ## Available tools
 
 - `query`: inspect windows, workspaces, displays, commands, and capabilities. For example, use `name="windows"`, optionally with `selectors=["--workspace", "1"]`.
