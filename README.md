@@ -45,6 +45,17 @@ On Apple Silicon, `omniwmctl` is often at `/opt/homebrew/bin/omniwmctl`; use the
 
 The server accepts the optional `OMNIWMCTL_PATH` environment variable. If it is unset, the server searches for `omniwmctl` on its `PATH`. Setting an absolute path is recommended for GUI applications.
 
+Tool descriptions are in English by default. Set `TOOL_DESCRIPTION_LANGUAGE` to `en` or `fr` to choose their language; any other value prevents the server from starting. Add it to the client's `env` object, for example:
+
+```json
+"env": {
+  "OMNIWMCTL_PATH": "/opt/homebrew/bin/omniwmctl",
+  "TOOL_DESCRIPTION_LANGUAGE": "fr"
+}
+```
+
+Omit the variable or set it to `en` for English descriptions.
+
 ## Client configuration
 
 All examples run the server from the local clone using `uv --directory <directory> run omniwm-mcp`.
