@@ -2,6 +2,7 @@
 name = "omniwm-mcp"
 version = "0.1.0"
 description = "Local MCP server for OmniWM"
+license = "MIT"
 requires-python = ">=3.10"
 dependencies = ["mcp>=1.12,<2"]
 
